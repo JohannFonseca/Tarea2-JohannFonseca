@@ -48,68 +48,101 @@ El servidor estará escuchando peticiones en:
 
 ---
 
-## Ejemplos de Uso (Endpoints)
+## Ejemplos de Uso (Endpoints con `xh`)
+
+Puedes realizar peticiones a la API utilizando la herramienta `xh` (o `http` de HTTPie) tal como se solicita en el laboratorio:
 
 ### 1. Información General de la API
-Devuelve información sobre la API y la lista de endpoints disponibles.
-- **Ruta**: `GET /`
-- **Ejemplo**: `curl http://localhost:4321/`
-
-### 2. Listado de Mundiales (Resumido)
-Devuelve una lista con los campos `nombre`, `anio`, `campeon` y `slug` de todos los mundiales.
-- **Ruta**: `GET /mundiales`
-- **Ejemplo**: `curl http://localhost:4321/mundiales`
-
-### 3. Listado de Mundiales (Completo)
-Devuelve todos los campos de todos los mundiales.
-- **Ruta**: `GET /mundiales?include=full`
-- **Ejemplo**: `curl http://localhost:4321/mundiales?include=full`
-
-### 4. Mundial Específico por Slug
-Obtiene la información de un mundial según su slug.
-- **Ruta**: `GET /mundial/:slug`
-- **Ejemplo**: `curl http://localhost:4321/mundial/qatar-2022`
-
-### 5. Mundiales ganados por un País
-Obtiene el listado de mundiales donde el país especificado se coronó campeón.
-- **Ruta**: `GET /campeon/:pais`
-- **Ejemplo**: `curl http://localhost:4321/campeon/Argentina`
-
-### 6. Mundial Aleatorio
-Devuelve un mundial de forma aleatoria con toda su información.
-- **Ruta**: `GET /random`
-- **Ejemplo**: `curl http://localhost:4321/random`
-
-### 7. Búsqueda de Mundiales
-Busca texto de forma insensible a mayúsculas/minúsculas en múltiples campos principales de los mundiales.
-- **Ruta**: `GET /search/:text`
-- **Ejemplo**: `curl http://localhost:4321/search/messi`
-
-### 8. Carga y Visualización de Imágenes Estáticas
-Las imágenes están almacenadas en la carpeta `/imagenes` y se sirven directamente desde Express.
-- **Ejemplo**: [http://localhost:4321/imagenes/qatar-2022.avif](http://localhost:4321/imagenes/qatar-2022.avif)
-
----
-
-## Manejo de Errores y Validación
-
-La API incluye validación con Zod para los siguientes parámetros:
-- `slug`: Obligatorio (HTTP 400 en caso de fallo).
-- `pais`: Mínimo 3 caracteres (HTTP 400 en caso de fallo).
-- `search text`: Mínimo 3 caracteres (HTTP 400 en caso de fallo).
-
-Ejemplo de respuesta de error de validación (HTTP 400):
-```json
-{
-  "error": "Bad Request",
-  "message": "El país debe tener al menos 3 caracteres"
-}
+Obtiene la información general de la API, versión y endpoints.
+```bash
+xh GET :4321/
 ```
 
-Si se solicita un mundial inexistente o una ruta inválida (HTTP 404):
+### 2. Listado de Mundiales (Resumido)
+Devuelve el listado de mundiales con los campos resumidos (`nombre`, `anio`, `campeon`, `slug`).
+```bash
+xh GET :4321/mundiales
+```
+
+### 3. Listado de Mundiales (Completo)
+Devuelve todos los campos detallados de los mundiales.
+```bash
+xh GET :4321/mundiales include==full
+```
+
+### 4. Detalle de un Mundial
+Obtiene la información completa de un mundial por su slug.
+```bash
+xh GET :4321/mundial/qatar-2022
+```
+
+### 5. Mundial Inexistente (Error 404)
+Valida el comportamiento de la API al solicitar un recurso no existente.
+```bash
+xh GET :4321/mundial/inexistente
+```
+* **Respuesta esperada (HTTP 404)**:
 ```json
 {
   "error": "Not Found",
   "message": "Mundial no encontrado"
 }
 ```
+
+### 6. Mundiales Ganados por País
+Devuelve un arreglo con los slugs de las ediciones ganadas por el país indicado.
+```bash
+xh GET :4321/campeon/Argentina
+```
+* **Respuesta esperada**: `["qatar-2022"]`
+
+### 7. Mundial Aleatorio
+Devuelve un mundial de forma aleatoria con toda su información.
+```bash
+xh GET :4321/random
+```
+
+### 8. Búsqueda por Texto
+Busca texto de forma insensible a mayúsculas/minúsculas en múltiples campos.
+```bash
+xh GET :4321/search/final
+```
+
+### 9. Búsqueda Corta (Error de Validación 400)
+Muestra la validación de Zod cuando el texto tiene menos de 3 caracteres.
+```bash
+xh GET :4321/search/ab
+```
+* **Respuesta esperada (HTTP 400)**:
+```json
+{
+  "error": "Bad Request",
+  "message": "El texto de búsqueda debe tener al menos 3 caracteres"
+}
+```
+
+### 10. Imágenes Estáticas
+Las imágenes reales se sirven desde el navegador en la ruta `/imagenes/*`.
+- **Ejemplo**: [http://localhost:4321/imagenes/qatar-2022.avif](http://localhost:4321/imagenes/qatar-2022.avif)
+
+---
+
+## Estructura del Objeto Mundial (JSON completo)
+
+```json
+{
+  "id": 6,
+  "nombre": "Qatar 2022",
+  "anio": 2022,
+  "sede": "Qatar",
+  "campeon": "Argentina",
+  "subcampeon": "Francia",
+  "goleador": "Kylian Mbappe",
+  "equipos": 32,
+  "imagen": "qatar-2022.avif",
+  "slug": "qatar-2022",
+  "resumen": "El mundial de la consagración de Lionel Messi.",
+  "descripcion": "El primer mundial en el mundo árabe ofreció una de las mejores finales de todos los tiempos. Argentina y Francia empataron 3-3 tras una intensa prórroga, y finalmente el equipo sudamericano venció 4-2 en tanda de penales, logrando su tercera estrella."
+}
+```
+

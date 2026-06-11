@@ -1,3 +1,12 @@
 node_modules/
 src/db/mundiales.db
 .DS_Store
+package-lock.json
+
+# Ignore root image source files
+/brasil-1958.jpeg
+/italia-1990.jpg
+/mexico-1970.jpg
+/qatar-2022.avif
+/sudafrica-2010.jpeg
+/uruguay-1930.jpg
